@@ -14,6 +14,7 @@ module Forgejo.Methods.Issue
   , createIssueLabels
   , deleteIssueLabels
   , deleteIssueLabelsIdentifier
+  , createIssueDeadline
   ) where
 
 import Forgejo.App (AppM, forgejo)
@@ -32,6 +33,8 @@ import Forgejo.Types.ListCommentsOption
 import Forgejo.Types.Label
 import Forgejo.Types.IssueLabelsOption
 import Forgejo.Types.DeleteLabelsOption
+import Forgejo.Types.IssueDeadline
+import Forgejo.Types.EditDeadlineOption
 import Data.Text (Text)
 import Data.Int (Int64)
 import Servant (NoContent)
@@ -241,3 +244,16 @@ deleteIssueLabelsIdentifier :: Text -> Text -> Int64 -> Text -> DeleteLabelsOpti
 deleteIssueLabelsIdentifier owner repo index identifier body = do
     fg <- forgejo
     deleteIssueLabelsIdentifierApi (issues fg) owner repo index identifier body >>= liftResult
+
+
+{- | Set an issue deadline. If set to null, the deadline is deleted. If using deadline only the date will be taken into account, and time of day ignored.
+
+  Possible errors:
+
+  * 'ErrNotFound': owner or repository does not exist
+  * 'ErrForbidden': token lacks write access to issues
+-}
+createIssueDeadline :: Text -> Text -> Int64 -> EditDeadlineOption -> AppM IssueDeadline
+createIssueDeadline owner repo index body = do
+    fg <- forgejo
+    createIssueDeadlineApi (issues fg) owner repo index body >>= liftResult

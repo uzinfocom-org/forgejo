@@ -23,6 +23,8 @@ import Forgejo.Types.Issue (Issue)
 import Forgejo.Types.Label
 import Forgejo.Types.IssueLabelsOption
 import Forgejo.Types.DeleteLabelsOption
+import Forgejo.Types.IssueDeadline
+import Forgejo.Types.EditDeadlineOption
 import GHC.Generics (Generic)
 import Network.HTTP.Types (StdMethod (..))
 import Servant (Capture, JSON, QueryParam, ReqBody, NoContent, DeleteNoContent, UVerb, Verb, WithStatus,ToHttpApiData (..), type (:-), type (:>), type (:<|>))
@@ -399,5 +401,23 @@ data IssueRoutes route = IssueRoutes
              ]
     -- ^ DELETE /repos/{owner}/{repo}/issues/{index}/labels/{identifier}
 
+    , createIssueDeadlineApi
+      :: route
+        :- "repos"
+          :> Capture "owner" Text
+          :> Capture "repo" Text
+          :> "issues"
+          :> Capture "index" Int64
+          :> "deadline"
+          :> ReqBody '[JSON] EditDeadlineOption
+          :> UVerb
+            'POST
+            '[JSON]
+            '[
+                WithStatus 201 IssueDeadline
+              , WithStatus 403 APIForbiddenError
+              , WithStatus 404 APINotFound
+             ]
+    -- ^ POST /repos/{owner}/{repo}/issues/{index}/deadline
   }
   deriving stock (Generic)
