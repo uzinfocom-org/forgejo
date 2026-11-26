@@ -19,7 +19,9 @@ library
   exposed-modules:
     Forgejo
     Forgejo.API
-    Forgejo.API.CommitStatus
+    Forgejo.API.Branch
+    Forgejo.API.Commit
+    Forgejo.API.Contents
     Forgejo.API.Issue
     Forgejo.API.Organization
     Forgejo.API.OrgMembers
@@ -28,7 +30,9 @@ library
     Forgejo.API.Repository
     Forgejo.App
     Forgejo.Error
-    Forgejo.Methods.CommitStatus
+    Forgejo.Methods.Branch
+    Forgejo.Methods.Commit
+    Forgejo.Methods.Contents
     Forgejo.Methods.Issue
     Forgejo.Methods.Organization
     Forgejo.Methods.OrgMembers
@@ -58,7 +62,6 @@ library
     Forgejo.Types.Attachment
     Forgejo.Types.BlockedUser
     Forgejo.Types.Branch
-    Forgejo.Types.BranchProtection
     Forgejo.Types.ChangedFile
     Forgejo.Types.ChangeFileOperation
     Forgejo.Types.ChangeFilesOptions
@@ -73,10 +76,9 @@ library
     Forgejo.Types.CommitUser
     Forgejo.Types.Common
     Forgejo.Types.Compare
-    Forgejo.Types.ContentsResponse
+    Forgejo.Types.ContentTypes
     Forgejo.Types.CreateAccessTokenOption
     Forgejo.Types.CreateBranchProtectionOption
-    Forgejo.Types.CreateBranchRepoOption
     Forgejo.Types.CreateEmailOption
     Forgejo.Types.CreateFileOptions
     Forgejo.Types.CreateForkOption
@@ -136,11 +138,7 @@ library
     Forgejo.Types.EventType
     Forgejo.Types.ExternalTracker
     Forgejo.Types.ExternalWiki
-    Forgejo.Types.FileCommitResponse
-    Forgejo.Types.FileDeleteResponse
     Forgejo.Types.FileLinksResponse
-    Forgejo.Types.FileResponse
-    Forgejo.Types.FilesResponse
     Forgejo.Types.GeneralAPISettings
     Forgejo.Types.GeneralAttachmentSettings
     Forgejo.Types.GeneralRepoOption
@@ -151,7 +149,6 @@ library
     Forgejo.Types.GitHook
     Forgejo.Types.GitignoreTemplateInfo
     Forgejo.Types.GitObject
-    Forgejo.Types.GitTreeResponse
     Forgejo.Types.GPGKey
     Forgejo.Types.GPGKeyEmail
     Forgejo.Types.Hook
@@ -272,6 +269,7 @@ library
   build-depends:
     , aeson
     , base
+    , base64-bytestring
     , bytestring
     , conduit
     , conduit-combinators
@@ -321,9 +319,11 @@ test-suite forgejo-test
   type:               exitcode-stdio-1.0
   main-is:            Main.hs
   other-modules:
+    Forgejo.Integration.Commit
     Forgejo.Integration.Helpers
     Forgejo.Integration.Issue
     Forgejo.Integration.Organization
+    Forgejo.Integration.PullRequest
     Forgejo.Integration.Repository
     Forgejo.IntegrationSpec
     Forgejo.Types.EventSpec
@@ -333,6 +333,7 @@ test-suite forgejo-test
   build-depends:
     , aeson
     , base
+    , bytestring
     , forgejo
     , hspec
     , hspec-wai
