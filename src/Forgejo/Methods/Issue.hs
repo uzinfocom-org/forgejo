@@ -15,29 +15,34 @@ module Forgejo.Methods.Issue
   , deleteIssueLabels
   , deleteIssueLabelsIdentifier
   , createIssueDeadline
+  , listIssueDependencies
+  , createIssueDependencies
+  , deleteIssueDependencies
   ) where
 
-import Forgejo.App (AppM, forgejo)
+import Data.Int (Int64)
+import Data.Text (Text)
 import Forgejo.API (ForgejoRoutes (issues))
 import Forgejo.API.Issue
+import Forgejo.App (AppM, forgejo)
 import Forgejo.Error
-import Forgejo.Types.Issue (Issue)
-import Forgejo.Types.CreateIssueOption
-import Forgejo.Types.ListIssuesOption
-import Forgejo.Types.EditIssueOption
-import Forgejo.Types.SearchIssuesOption
 import Forgejo.Types.Comment (Comment)
 import Forgejo.Types.CreateIssueCommentOption
-import Forgejo.Types.EditIssueCommentOption
-import Forgejo.Types.ListCommentsOption
-import Forgejo.Types.Label
-import Forgejo.Types.IssueLabelsOption
+import Forgejo.Types.CreateIssueOption
 import Forgejo.Types.DeleteLabelsOption
-import Forgejo.Types.IssueDeadline
 import Forgejo.Types.EditDeadlineOption
-import Data.Text (Text)
-import Data.Int (Int64)
+import Forgejo.Types.EditIssueCommentOption
+import Forgejo.Types.EditIssueOption
+import Forgejo.Types.Issue (Issue)
+import Forgejo.Types.IssueDeadline
+import Forgejo.Types.IssueLabelsOption
+import Forgejo.Types.IssueMeta
+import Forgejo.Types.Label
+import Forgejo.Types.ListCommentsOption
+import Forgejo.Types.ListIssuesOption
+import Forgejo.Types.SearchIssuesOption
 import Servant (NoContent)
+
 --
 
 {- | Create an issue in a repository.
@@ -55,7 +60,6 @@ createIssue CreateIssueOption{..} = do
   fg <- forgejo
   createIssueApi (issues fg) cioOwner cioRepo cioApiJson >>= liftResult
 
-
 {- | list issues in a repository.
 
   Possible errors:
@@ -65,8 +69,25 @@ createIssue CreateIssueOption{..} = do
 -}
 listIssues :: ListIssuesOption -> AppM [Issue]
 listIssues ListIssuesOption{..} = do
-    fg <- forgejo
-    listIssuesApi (issues fg) lioOwner lioRepo lioState lioLabels lioQ lioType lioMilestone lioSince lioBefore lioCreatedBy lioAssignedBy lioMentionedBy lioPage lioLimit lioSort >>= liftResult
+  fg <- forgejo
+  listIssuesApi
+    (issues fg)
+    lioOwner
+    lioRepo
+    lioState
+    lioLabels
+    lioQ
+    lioType
+    lioMilestone
+    lioSince
+    lioBefore
+    lioCreatedBy
+    lioAssignedBy
+    lioMentionedBy
+    lioPage
+    lioLimit
+    lioSort
+    >>= liftResult
 
 {- | Search an issue in a repository.
 
@@ -77,8 +98,28 @@ listIssues ListIssuesOption{..} = do
 -}
 searchIssues :: SearchIssuesOption -> AppM [Issue]
 searchIssues SearchIssuesOption{..} = do
-    fg <- forgejo
-    searchIssuesApi (issues fg) sioState sioLabels sioMilestones sioQ sioPriorityRepoId sioType sioSince sioBefore sioAssigned sioCreated sioMentioned sioReviewRequested sioReviewed sioOwner sioTeam sioPage sioLimit sioSort >>= liftResult
+  fg <- forgejo
+  searchIssuesApi
+    (issues fg)
+    sioState
+    sioLabels
+    sioMilestones
+    sioQ
+    sioPriorityRepoId
+    sioType
+    sioSince
+    sioBefore
+    sioAssigned
+    sioCreated
+    sioMentioned
+    sioReviewRequested
+    sioReviewed
+    sioOwner
+    sioTeam
+    sioPage
+    sioLimit
+    sioSort
+    >>= liftResult
 
 {- | get an issue in a repository.
 
@@ -88,8 +129,8 @@ searchIssues SearchIssuesOption{..} = do
 -}
 getIssue :: Text -> Text -> Int64 -> AppM Issue
 getIssue owner repo index = do
-    fg <- forgejo
-    getIssueApi (issues fg) owner repo index >>= liftResult
+  fg <- forgejo
+  getIssueApi (issues fg) owner repo index >>= liftResult
 
 {- | edit an issue in a repository.
 
@@ -101,8 +142,8 @@ getIssue owner repo index = do
 -}
 editIssue :: Text -> Text -> Int64 -> EditIssueOption -> AppM Issue
 editIssue owner repo index body = do
-    fg <- forgejo
-    editIssueApi (issues fg) owner repo index body >>= liftResult
+  fg <- forgejo
+  editIssueApi (issues fg) owner repo index body >>= liftResult
 
 {- | delete an issue in a repository.
 
@@ -113,8 +154,8 @@ editIssue owner repo index body = do
 -}
 deleteIssue :: Text -> Text -> Int64 -> AppM NoContent
 deleteIssue owner repo index = do
-    fg <- forgejo
-    deleteIssueApi (issues fg) owner repo index >>= liftResult
+  fg <- forgejo
+  deleteIssueApi (issues fg) owner repo index >>= liftResult
 
 {- | Create a comment for issues
 
@@ -140,8 +181,8 @@ createIssueComment CreateIssueCommentOption{..} = do
 -}
 listComments :: ListCommentsOption -> AppM [Comment]
 listComments ListCommentsOption{..} = do
-    fg <- forgejo
-    listCommentsApi (issues fg) lcoOwner lcoRepo lcoSince lcoBefore lcoPage lcoLimit >>= liftResult
+  fg <- forgejo
+  listCommentsApi (issues fg) lcoOwner lcoRepo lcoSince lcoBefore lcoPage lcoLimit >>= liftResult
 
 {- | Get comment for issue
 
@@ -153,8 +194,8 @@ listComments ListCommentsOption{..} = do
 -}
 getComment :: Text -> Text -> Int64 -> AppM Comment
 getComment owner repo id = do
-    fg <- forgejo
-    getCommentApi (issues fg) owner repo id >>= liftResult
+  fg <- forgejo
+  getCommentApi (issues fg) owner repo id >>= liftResult
 
 {- | Delete comment for issue
 
@@ -166,8 +207,8 @@ getComment owner repo id = do
 -}
 deleteComment :: Text -> Text -> Int64 -> AppM NoContent
 deleteComment owner repo id = do
-    fg <- forgejo
-    deleteCommentApi (issues fg) owner repo id >>= liftResult
+  fg <- forgejo
+  deleteCommentApi (issues fg) owner repo id >>= liftResult
 
 {- | Delete comment for issue
 
@@ -180,9 +221,8 @@ deleteComment owner repo id = do
 -}
 editComment :: Text -> Text -> Int64 -> EditIssueCommentOption -> AppM Comment
 editComment owner repo id body = do
-    fg <- forgejo
-    editCommentApi (issues fg) owner repo id body >>= liftResult
-
+  fg <- forgejo
+  editCommentApi (issues fg) owner repo id body >>= liftResult
 
 {- | list an issue's labels.
 
@@ -192,8 +232,8 @@ editComment owner repo id body = do
 -}
 listIssueLabels :: Text -> Text -> Int64 -> AppM [Label]
 listIssueLabels owner repo index = do
-    fg <- forgejo
-    listIssueLabelsApi (issues fg) owner repo index >>= liftResult
+  fg <- forgejo
+  listIssueLabelsApi (issues fg) owner repo index >>= liftResult
 
 {- | Replace an issue's labels.
 
@@ -204,8 +244,8 @@ listIssueLabels owner repo index = do
 -}
 editIssueLabels :: Text -> Text -> Int64 -> IssueLabelsOption -> AppM [Label]
 editIssueLabels owner repo index body = do
-    fg <- forgejo
-    editIssueLabelsApi (issues fg) owner repo index body >>= liftResult
+  fg <- forgejo
+  editIssueLabelsApi (issues fg) owner repo index body >>= liftResult
 
 {- | Create issue's labels.
 
@@ -216,9 +256,8 @@ editIssueLabels owner repo index body = do
 -}
 createIssueLabels :: Text -> Text -> Int64 -> IssueLabelsOption -> AppM [Label]
 createIssueLabels owner repo index body = do
-    fg <- forgejo
-    createIssueLabelsApi (issues fg) owner repo index body >>= liftResult
-
+  fg <- forgejo
+  createIssueLabelsApi (issues fg) owner repo index body >>= liftResult
 
 {- | Delete issue's labels.
 
@@ -229,8 +268,8 @@ createIssueLabels owner repo index body = do
 -}
 deleteIssueLabels :: Text -> Text -> Int64 -> DeleteLabelsOption -> AppM NoContent
 deleteIssueLabels owner repo index body = do
-    fg <- forgejo
-    deleteIssueLabelsApi (issues fg) owner repo index body >>= liftResult
+  fg <- forgejo
+  deleteIssueLabelsApi (issues fg) owner repo index body >>= liftResult
 
 {- | Delete label from an issue with identifier.
 
@@ -242,9 +281,8 @@ deleteIssueLabels owner repo index body = do
 -}
 deleteIssueLabelsIdentifier :: Text -> Text -> Int64 -> Text -> DeleteLabelsOption -> AppM NoContent
 deleteIssueLabelsIdentifier owner repo index identifier body = do
-    fg <- forgejo
-    deleteIssueLabelsIdentifierApi (issues fg) owner repo index identifier body >>= liftResult
-
+  fg <- forgejo
+  deleteIssueLabelsIdentifierApi (issues fg) owner repo index identifier body >>= liftResult
 
 {- | Set an issue deadline. If set to null, the deadline is deleted. If using deadline only the date will be taken into account, and time of day ignored.
 
@@ -255,5 +293,37 @@ deleteIssueLabelsIdentifier owner repo index identifier body = do
 -}
 createIssueDeadline :: Text -> Text -> Int64 -> EditDeadlineOption -> AppM IssueDeadline
 createIssueDeadline owner repo index body = do
-    fg <- forgejo
-    createIssueDeadlineApi (issues fg) owner repo index body >>= liftResult
+  fg <- forgejo
+  createIssueDeadlineApi (issues fg) owner repo index body >>= liftResult
+
+{- | List an issue's dependencies, i.e all issues that block this issue.
+  Possible errors:
+
+  * 'ErrNotFound': owner or repository does not exist
+-}
+listIssueDependencies :: Text -> Text -> Int64 -> Maybe Int -> Maybe Int -> AppM [Issue]
+listIssueDependencies owner repo index page limit = do
+  fg <- forgejo
+  listIssueDependenciesApi (issues fg) owner repo index page limit >>= liftResult
+
+{- | Make the issue in the url depend on the issue in the form.
+  Possible errors:
+
+  * 'ErrNotFound': owner or repository does not exist
+  * 'ErrRepoArchived': repository is archived
+-}
+createIssueDependencies :: Text -> Text -> Int64 -> IssueMeta -> AppM Issue
+createIssueDependencies owner repo index body = do
+  fg <- forgejo
+  createIssueDependenciesApi (issues fg) owner repo index body >>= liftResult
+
+{- | Remove an issue dependency.
+  Possible errors:
+
+  * 'ErrNotFound': owner or repository does not exist
+  * 'ErrRepoArchived': repository is archived
+-}
+deleteIssueDependencies :: Text -> Text -> Int64 -> IssueMeta -> AppM Issue
+deleteIssueDependencies owner repo index body = do
+  fg <- forgejo
+  deleteIssueDependenciesApi (issues fg) owner repo index body >>= liftResult

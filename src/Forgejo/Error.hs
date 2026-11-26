@@ -12,13 +12,13 @@ import Forgejo.Types.APIForbiddenError (APIForbiddenError (..))
 import Forgejo.Types.APIInternalServerError (APIInternalServerError (..))
 import Forgejo.Types.APIInvalidTopicsError (APIInvalidTopicsError (..))
 import Forgejo.Types.APINotFound (APINotFound (..))
+import Forgejo.Types.APIPreconditionFailed (APIPreconditionFailed (..))
 import Forgejo.Types.APIRepoArchivedError (APIRepoArchivedError (..))
 import Forgejo.Types.APIUnauthorizedError (APIUnauthorizedError (..))
 import Forgejo.Types.APIValidationError (APIValidationError (..))
-import Forgejo.Types.APIPreconditionFailed (APIPreconditionFailed (..))
 import GHC.Generics (Generic)
 import Network.HTTP.Types (status400)
-import Servant (Union, NoContent, WithStatus (..))
+import Servant (NoContent, Union, WithStatus (..))
 import Servant.API.Status (KnownStatus (statusVal))
 
 data ForgejoError
@@ -42,7 +42,7 @@ class AsForgejoError a where
   asForgejoError :: a -> ForgejoError
 
 instance AsForgejoError (WithStatus 204 NoContent) where
-    asForgejoError (WithStatus e) = EmptyResponse e
+  asForgejoError (WithStatus e) = EmptyResponse e
 
 instance AsForgejoError (WithStatus 400 APIError) where
   asForgejoError (WithStatus e) = ErrBadRequest e.message e.url
@@ -60,7 +60,7 @@ instance AsForgejoError (WithStatus 409 APIError) where
   asForgejoError (WithStatus e) = ErrConflict e.message e.url
 
 instance AsForgejoError (WithStatus 412 APIPreconditionFailed) where
-    asForgejoError (WithStatus e) = ErrPreconditionFailed e.message e.url
+  asForgejoError (WithStatus e) = ErrPreconditionFailed e.message e.url
 
 instance AsForgejoError (WithStatus 422 APIValidationError) where
   asForgejoError (WithStatus e) = ErrValidation e.message e.url

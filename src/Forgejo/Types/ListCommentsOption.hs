@@ -1,8 +1,7 @@
 {-# LANGUAGE DeriveGeneric #-}
 
 module Forgejo.Types.ListCommentsOption
-  (
-   ListCommentsOption (..)
+  ( ListCommentsOption (..)
   ) where
 
 import Data.Aeson (ToJSON (..), genericToJSON)
@@ -14,11 +13,11 @@ import GHC.Generics (Generic)
 
 data ListCommentsOption = ListCommentsOption
   { lcoOwner :: Text
-    , lcoRepo :: Text
-    , lcoSince :: Maybe UTCTime
-    , lcoBefore :: Maybe UTCTime
-    , lcoLimit :: Maybe Int
-    , lcoPage :: Maybe Int
+  , lcoRepo :: Text
+  , lcoSince :: Maybe UTCTime
+  , lcoBefore :: Maybe UTCTime
+  , lcoLimit :: Maybe Int
+  , lcoPage :: Maybe Int
   }
   deriving stock (Eq, Generic, Show)
 

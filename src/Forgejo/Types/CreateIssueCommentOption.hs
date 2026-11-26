@@ -5,8 +5,8 @@ module Forgejo.Types.CreateIssueCommentOption
 
 import Data.Aeson (ToJSON (..), genericToJSON)
 import Data.Aeson.Types (Options (..), camelTo2, defaultOptions)
-import Data.Text (Text)
 import Data.Int (Int64)
+import Data.Text (Text)
 import GHC.Generics (Generic)
 
 cicoOptions :: Options
