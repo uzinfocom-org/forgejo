@@ -1,10 +1,10 @@
 { mkDerivation, aeson, base, base64-bytestring, bytestring, conduit
 , conduit-combinators, containers, filepath, generic-lens, hspec
 , hspec-wai, http-api-data, http-client-tls, http-media, http-types
-, lens, lib, monad-logger, mtl, named, optparse-generic
-, path-pieces, safe-exceptions, servant, servant-client
-, servant-client-core, servant-server, sop-core, stm, text, time
-, transformers, uuid, vector, wai, wai-extra, warp
+, lens, lib, monad-logger, mtl, optparse-generic, path-pieces
+, safe-exceptions, servant, servant-client, servant-client-core
+, servant-server, sop-core, stm, text, time, transformers, uuid
+, vector, wai, wai-extra, warp
 }:
 mkDerivation {
   pname = "forgejo";
@@ -13,7 +13,7 @@ mkDerivation {
   libraryHaskellDepends = [
     aeson base base64-bytestring bytestring conduit conduit-combinators
     containers filepath generic-lens http-api-data http-client-tls
-    http-media http-types lens monad-logger mtl named optparse-generic
+    http-media http-types lens monad-logger mtl optparse-generic
     path-pieces safe-exceptions servant servant-client
     servant-client-core servant-server sop-core stm text time
     transformers uuid vector wai wai-extra warp
@@ -23,5 +23,5 @@ mkDerivation {
     mtl servant servant-client servant-server text time
   ];
   homepage = "https://github.com/uzinfocom-org/forgejo";
-  license = lib.licenses.bsd3;
+  license = lib.meta.getLicenseFromSpdxId "BSD-3-Clause";
 }

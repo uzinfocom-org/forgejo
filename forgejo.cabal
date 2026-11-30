@@ -283,7 +283,6 @@ library
     , lens
     , monad-logger
     , mtl
-    , named
     , optparse-generic
     , path-pieces
     , safe-exceptions

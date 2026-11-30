@@ -1,0 +1,6 @@
+roots = [
+  "^Forgejo$",
+  "^Forgejo\\.",
+]
+
+type-class-roots = true
